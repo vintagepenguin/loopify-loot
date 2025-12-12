@@ -1,0 +1,1019 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DiscountType {
+  FIXED_AMOUNT
+  PERCENTAGE
+  FREE_SHIPPING
+}
+
+enum BusinessRelationType {
+  ADMIN
+  DEVELOPER
+  SUPPORT
+  VIEWER
+  MEMBER
+}
+
+enum ProductType {
+  COLLECTION
+  PRODUCT
+  SHOPIFY_COLLECTION
+  SHOPIFY_PRODUCT
+}
+
+enum DiscountIssuanceTiming {
+  ORDER_PAID
+  ORDER_FULFILLED
+  CUSTOM_INTERVAL
+}
+
+enum OfferStrategy {
+  UNLIMITED_PURCHASES
+  ONE_TIME_PURCHASE
+}
+
+enum LootBoxClickPreference {
+  TOGGLE
+  BUTTON
+}
+
+model User {
+  id                       String    @id @default(uuid())
+  uuid                     String    @unique
+  email                    String?   @unique
+  displayName              String?   @map("display_name")
+  issuer                   String?   @unique
+  publicAddress            String?   @unique @map("public_address")
+  avatarUrl                String?   @map("avatar_url")
+  settings                 Json?
+  paymentPreferences       Json?     @map("payment_preferences")
+  tosAcceptedAt            DateTime? @map("tos_accepted_at")
+  closedAt                 DateTime? @map("closed_at")
+  oauthProvider            String?   @map("oauth_provider")
+  website                  String?
+  bio                      String?
+  isActive                 Boolean   @default(true) @map("is_active")
+  signupSource             String    @default("organic") @map("signup_source")
+  aiDecisionsOptedOut      Boolean   @default(false) @map("ai_decisions_opted_out")
+  mobilePhoneNumber        String?   @unique @map("mobile_phone_number")
+  portalLastSeen           DateTime? @map("portal_last_seen")
+  auth0Id                  String?   @unique @map("auth0_id")
+  authConnectionType       String?   @map("auth_connection_type")
+  tourComplete             Boolean   @default(false) @map("tour_complete")
+  dashboardTourComplete    Boolean   @default(false) @map("dashboard_tour_complete")
+  sidebarTourComplete      Boolean   @default(false) @map("sidebar_tour_complete")
+  lootboxTourComplete      Boolean   @default(false) @map("lootbox_tour_complete")
+  walletTourComplete       Boolean   @default(false) @map("wallet_tour_complete")
+  integrationsTourComplete Boolean   @default(false) @map("integrations_tour_complete")
+  billingTourComplete      Boolean   @default(false) @map("billing_tour_complete")
+  customersTourComplete    Boolean   @default(false) @map("customers_tour_complete")
+  settingsTourComplete     Boolean   @default(false) @map("settings_tour_complete")
+  createdAt                DateTime  @default(now()) @map("created_at")
+  updatedAt                DateTime  @updatedAt @map("updated_at")
+
+  businessProfiles  BusinessProfile[]
+  businessRelations BusinessRelation[]
+  discounts         Discount[]
+  orders            Order[]
+  orderProducts     OrderProduct[]
+  shopifyOrders     ShopifyOrder[]
+  shopifySessions   ShopifySession[]
+  shopifyUsers      ShopifyUser[]
+  shopifyDiscounts  ShopifyDiscount[]
+  viewOnlyUsers     ViewOnlyUser[]
+  discountUsers     DiscountUser[]
+
+  @@map("users")
+}
+
+model BusinessProfile {
+  id                                     String    @id @default(uuid())
+  userId                                 String?   @map("user_id")
+  uuid                                   String    @unique
+  username                               String
+  displayName                            String?   @map("display_name")
+  formattedUsername                      String    @map("formatted_username")
+  email                                  String
+  website                                String
+  avatarUrl                              String?   @map("avatar_url")
+  settings                               Json?
+  paymentPreferences                     Json?     @map("payment_preferences")
+  apiSecretGeneratedAt                   DateTime? @map("api_secret_generated_at")
+  coverImageUrl                          String?   @map("cover_image_url")
+  rewardsSettings                        Json?     @map("rewards_settings")
+  closedAt                               DateTime? @map("closed_at")
+  feeSettings                            Json?     @map("fee_settings")
+  isActive                               Boolean   @default(false) @map("is_active")
+  autoCollectionAccepted                 Boolean   @default(false) @map("auto_collection_accepted")
+  tosAcceptedAt                          DateTime? @map("tos_accepted_at")
+  bio                                    String?
+  authlessInvoicesEnabled                Boolean   @default(false) @map("authless_invoices_enabled")
+  shopifyDomain                          String?   @unique @map("shopify_domain")
+  checkoutDisabled                       Boolean   @default(false) @map("checkout_disabled")
+  claimCode                              String?   @map("claim_code")
+  host                                   String?
+  klaviyoApiKey                          String?   @map("klaviyo_api_key")
+  disabledAt                             DateTime? @map("disabled_at")
+  installedApp                           Boolean   @default(false) @map("installed_app")
+  internalBccEnabled                     Boolean   @default(false) @map("internal_bcc_enabled")
+  addressOne                             String?   @map("address_one")
+  addressTwo                             String?   @map("address_two")
+  sendlaneToken                          String?   @map("sendlane_token")
+  attentiveToken                         String?   @map("attentive_token")
+  defaultEmailSettings                   Json      @default("{}") @map("default_email_settings")
+  adIdParameter                          String?   @map("ad_id_parameter")
+  extendDiscountDays                     Int       @default(0) @map("extend_discount_days")
+  usesStripe                             Boolean   @default(false) @map("uses_stripe")
+  stripeCustomerId                       String?   @map("stripe_customer_id")
+  postscriptToken                        String?   @map("postscript_token")
+  omnisendApiKey                         String?   @map("omnisend_api_key")
+  sendlaneIntegrationToken               String?   @map("sendlane_integration_token")
+  sendlaneIntegrationSetupCompletedAt    DateTime? @map("sendlane_integration_setup_completed_at")
+  postscriptCustomEventSetupComplete     Boolean   @default(false) @map("postscript_custom_event_setup_complete")
+  postscriptCustomEventSetupCompletedAt  DateTime? @map("postscript_custom_event_setup_completed_at")
+  attentiveCustomEventSetupComplete      Boolean   @default(false) @map("attentive_custom_event_setup_complete")
+  attentiveCustomEventSetupCompletedAt   DateTime? @map("attentive_custom_event_setup_completed_at")
+  omnisendCustomEventSetupComplete       Boolean   @default(false) @map("omnisend_custom_event_setup_complete")
+  omnisendCustomEventSetupCompletedAt    DateTime? @map("omnisend_custom_event_setup_completed_at")
+  sendlaneCustomEventSetupComplete       Boolean   @default(false) @map("sendlane_custom_event_setup_complete")
+  cannotTurnBoostActiveWithoutCreditCard Boolean   @default(false) @map("cannot_turn_boost_active_without_credit_card")
+  clientTimeZone                         String    @default("est") @map("client_time_zone")
+  constantContactAccessToken             String?   @map("constant_contact_access_token")
+  constantContactRefreshToken            String?   @map("constant_contact_refresh_token")
+  constantContactContactCustomFields     Json      @default("[]") @map("constant_contact_contact_custom_fields")
+  pauseBoostTriggerEvent                 Boolean   @default(false) @map("pause_boost_trigger_event")
+  pausedBoostTriggerEventAt              DateTime? @map("paused_boost_trigger_event_at")
+  boostApiTriggerEventTime               DateTime? @map("boost_api_trigger_event_time")
+  billingIsPaused                        Boolean   @default(false) @map("billing_is_paused")
+  boostIsActive                          Boolean   @default(false) @map("boost_is_active")
+  autoAddBoostToCart                     Boolean   @default(false) @map("auto_add_boost_to_cart")
+  hasReturnOptionForLootBox              Boolean   @default(false) @map("has_return_option_for_loot_box")
+  hasV2CheckoutCartOptionsInLootBox      Boolean   @default(false) @map("has_v2_checkout_cart_options_in_loot_box")
+  allowedToOnboard                       Boolean   @default(false) @map("allowed_to_onboard")
+  hasOptionForCheckoutPlusInCart         Boolean   @default(false) @map("has_option_for_checkout_plus_in_cart")
+  usesUgcContent                         Boolean?  @default(false) @map("uses_ugc_content")
+  ugcCreditAmountForPosting              Float?    @map("ugc_credit_amount_for_posting")
+  ugcContentActive                       Boolean?  @default(false) @map("ugc_content_active")
+  tariffTitle                            String?   @map("tariff_title")
+  tariffSubtitle                         String?   @map("tariff_subtitle")
+  tariffBoostPriceCents                  Int?      @map("tariff_boost_price_cents")
+  tariffTaxActive                        Boolean?  @map("tariff_tax_active")
+  tariffTaxProductId                     String?   @map("tariff_tax_product_id")
+  tariffTaxProductVariantId              String?   @map("tariff_tax_product_variant_id")
+  autoAddTariffTax                       Boolean?  @map("auto_add_tariff_tax")
+  autoSwitchTariffTaxToBoost             Boolean?  @map("auto_switch_tariff_tax_to_boost")
+  usesTariffTax                          Boolean?  @map("uses_tariff_tax")
+  hideTariffBoxAtCheckout                Boolean?  @map("hide_tariff_box_at_checkout")
+  showUserTagsFilterInMerchPortal        Boolean?  @map("show_user_tags_filter_in_merch_portal")
+  autoAddPercent                         Float?    @map("auto_add_percent")
+  hideLootboxInCart                      Boolean?  @map("hide_lootbox_in_cart")
+  showProductInCart                      Boolean?  @map("show_product_in_cart")
+  createdAt                              DateTime  @default(now()) @map("created_at")
+  updatedAt                              DateTime  @updatedAt @map("updated_at")
+
+  user                          User?                          @relation(fields: [userId], references: [id])
+  shopifyStore                  ShopifyStore?
+  businessRelations             BusinessRelation[]
+  discounts                     Discount[]
+  orders                        Order[]
+  generalBrandings              GeneralBranding[]
+  lootBoxBrandings              LootBoxBranding[]
+  orderProducts                 OrderProduct[]
+  shopifySessions               ShopifySession[]
+  sendgridDomainAuthentications SendgridDomainAuthentication[]
+  stripeToken                   StripeToken?
+  shopifyDiscountConfigurations ShopifyDiscountConfiguration[]
+
+  @@index([autoCollectionAccepted], map: "index_business_profiles_on_auto_collection_accepted")
+  @@index([host], map: "index_business_profiles_on_host")
+  @@index([userId], map: "index_business_profiles_on_user_id")
+  @@map("business_profiles")
+}
+
+model BusinessRelation {
+  id                String               @id @default(uuid())
+  businessProfileId String?              @map("business_profile_id")
+  userId            String?              @map("user_id")
+  uuid              String
+  businessOwner     Boolean?             @map("business_owner")
+  relationType      BusinessRelationType @default(ADMIN) @map("relation_type")
+  hidden            Boolean              @default(false)
+  createdAt         DateTime             @default(now()) @map("created_at")
+  updatedAt         DateTime             @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile? @relation(fields: [businessProfileId], references: [id])
+  user            User?            @relation(fields: [userId], references: [id])
+
+  @@unique([userId, businessProfileId], map: "index_business_relations_on_user_id_and_business_profile_id")
+  @@index([businessProfileId], map: "index_business_relations_on_business_profile_id")
+  @@index([userId], map: "index_business_relations_on_user_id")
+  @@map("business_relations")
+}
+
+model ShopifyStore {
+  id                         String    @id @default(uuid())
+  businessProfileId          String?   @unique @map("business_profile_id")
+  uuid                       String    @unique
+  shopifyDomain              String    @unique @map("shopify_domain")
+  accessToken                String?   @map("access_token")
+  shopifyApplicationChargeId String?   @map("shopify_application_charge_id")
+  applicationAccepted        Boolean   @default(false) @map("application_accepted")
+  finalizedTag               String?   @map("finalized_tag")
+  walletLastSeenAt           DateTime? @map("wallet_last_seen_at")
+  productDealBlockLastSeenAt DateTime? @map("product_deal_block_last_seen_at")
+  upsellLastSeenAt           DateTime? @map("upsell_last_seen_at")
+  checkoutLastSeenAt         DateTime? @map("checkout_last_seen_at")
+  currencyCode               String?   @map("currency_code")
+  historicalOrderMetrics     Json?     @map("historical_order_metrics")
+  isSubscriptionStore        Boolean   @default(false) @map("is_subscription_store")
+  firstTimeCustomersOnly     Boolean   @default(false) @map("first_time_customers_only")
+  createdAt                  DateTime  @default(now()) @map("created_at")
+  updatedAt                  DateTime  @updatedAt @map("updated_at")
+
+  businessProfile           BusinessProfile?           @relation(fields: [businessProfileId], references: [id])
+  shopifyUpsellProduct      ShopifyUpsellProduct?
+  combinedDiscountEvents    CombinedDiscountEvent[]
+  historicalShopifyOrders   HistoricalShopifyOrder[]
+  shopifyCollections        ShopifyCollection[]
+  shopifyDiscounts          ShopifyDiscount[]
+  shopifyOrders             ShopifyOrder[]
+  shopifyProducts           ShopifyProduct[]
+  shopifySessions           ShopifySession[]
+  shopifyUsers              ShopifyUser[]
+  shopifyWebhooks           ShopifyWebhook[]
+  shopifyUpsellVariantRules ShopifyUpsellVariantRule[]
+  orderProducts             OrderProduct[]
+
+  @@map("shopify_stores")
+}
+
+model ShopifyUpsellProduct {
+  id                                        String                 @id @default(uuid())
+  shopifyStoreId                            String                 @map("shopify_store_id")
+  shopifyProductId                          String                 @map("shopify_product_id")
+  creditBoostCents                          Int                    @default(0) @map("credit_boost_cents")
+  creditBoostCurrency                       String                 @default("USD") @map("credit_boost_currency")
+  isActive                                  Boolean                @default(false) @map("is_active")
+  shippingRefund                            Boolean                @default(true) @map("shipping_refund")
+  freeShipping                              Boolean                @default(false) @map("free_shipping")
+  initialHtmlTemplateId                     String?                @map("initial_html_template_id")
+  reminderHtmlTemplateId                    String?                @map("reminder_html_template_id")
+  creditBackDiscountEnabled                 Boolean                @default(false) @map("credit_back_discount_enabled")
+  earlyAccessInclusionEnabled               Boolean                @default(false) @map("early_access_inclusion_enabled")
+  productName                               String?                @map("product_name")
+  discountTitle                             String?                @map("discount_title")
+  productDescription                        String?                @map("product_description")
+  discountImageUrl                          String?                @map("discount_image_url")
+  rewardCodePrefix                          String?                @map("reward_code_prefix")
+  discountAdvancedSettings                  Json?                  @map("discount_advanced_settings")
+  shopifyMetafields                         Json?                  @map("shopify_metafields")
+  customBenefits                            Json?                  @map("custom_benefits")
+  discountIssuanceTiming                    DiscountIssuanceTiming @default(ORDER_PAID) @map("discount_issuance_timing")
+  discountIssuanceCustomIntervalDays        Int?                   @map("discount_issuance_custom_interval_days")
+  discountExpirationIntervalDays            Int?                   @map("discount_expiration_interval_days")
+  cartToggleEnabled                         Boolean                @default(true) @map("cart_toggle_enabled")
+  shippingDiscountShopifyId                 String?                @map("shipping_discount_shopify_id")
+  shippingProtectionEnabled                 Boolean                @default(false) @map("shipping_protection_enabled")
+  carbonOffsetEnabled                       Boolean                @default(false) @map("carbon_offset_enabled")
+  programName                               String?                @map("program_name")
+  productImageUrl                           String?                @map("product_image_url")
+  productImageShopifyId                     String?                @map("product_image_shopify_id")
+  discountType                              Int                    @default(0) @map("discount_type")
+  discountPercentage                        Int?                   @map("discount_percentage")
+  freeShippingCountryCodes                  Json                   @default("[]") @map("free_shipping_country_codes")
+  exemptStateCodes                          Json                   @default("[]") @map("exempt_state_codes")
+  priceCents                                Int?                   @map("price_cents")
+  customBenefitObjects                      Json                   @default("{}") @map("custom_benefit_objects")
+  upsellLocations                           Json                   @default("[]") @map("upsell_locations")
+  offerStrategy                             OfferStrategy          @default(UNLIMITED_PURCHASES) @map("offer_strategy")
+  disableLootEmails                         Boolean                @default(false) @map("disable_loot_emails")
+  checkboxEnabledByDefault                  Boolean                @default(false) @map("checkbox_enabled_by_default")
+  freeShippingDescriptionOverride           String?                @map("free_shipping_description_override")
+  creditBackDiscountDescriptionOverride     String?                @map("credit_back_discount_description_override")
+  earlyAccessDescriptionOverride            String?                @map("early_access_description_override")
+  shippingProtectionDescriptionOverride     String?                @map("shipping_protection_description_override")
+  eligibleShippingRates                     Json                   @default("[]") @map("eligible_shipping_rates")
+  freeShippingMaximumCostCents              Int?                   @map("free_shipping_maximum_cost_cents")
+  vipMemberDurationDays                     Int?                   @map("vip_member_duration_days")
+  freeShippingTitleOverride                 String?                @map("free_shipping_title_override")
+  creditBackDiscountTitleOverride           String?                @map("credit_back_discount_title_override")
+  earlyAccessTitleOverride                  String?                @map("early_access_title_override")
+  shippingProtectionTitleOverride           String?                @map("shipping_protection_title_override")
+  disableWelcomeEmails                      Boolean                @default(false) @map("disable_welcome_emails")
+  disableAvailableEmails                    Boolean                @default(false) @map("disable_available_emails")
+  disableExpirationEmails                   Boolean                @default(false) @map("disable_expiration_emails")
+  makeNewDiscountsCombinable                Boolean                @default(false) @map("make_new_discounts_combinable")
+  freeShippingPosition                      Int?                   @map("free_shipping_position")
+  creditBackDiscountPosition                Int?                   @map("credit_back_discount_position")
+  earlyAccessPosition                       Int?                   @map("early_access_position")
+  shippingProtectionPosition                Int?                   @map("shipping_protection_position")
+  perks                                     Json                   @default("[]")
+  lootBoxClickPreference                    LootBoxClickPreference @default(TOGGLE) @map("loot_box_click_preference")
+  useCollapsedLootBoxForMobile              Boolean                @default(false) @map("use_collapsed_loot_box_for_mobile")
+  isSubscriptionStore                       Boolean                @default(false) @map("is_subscription_store")
+  subscriptionSellingPlanId                 String?                @map("subscription_selling_plan_id")
+  subscriptionVariantId                     String?                @map("subscription_variant_id")
+  autoApplyBoostDiscountsToCartAtCheckout   Boolean                @default(true) @map("auto_apply_boost_discounts_to_cart_at_checkout")
+  useV2Extension                            Boolean                @default(false) @map("use_v2_extension")
+  autoAddDiscountsFromLink                  Boolean                @default(false) @map("auto_add_discounts_from_link")
+  autoAddDiscountsAtCheckout                Boolean                @default(false) @map("auto_add_discounts_at_checkout")
+  returnWindow                              Int                    @default(30) @map("return_window")
+  alwaysShowReturnsInWallet                 Boolean                @default(false) @map("always_show_returns_in_wallet")
+  allowOrderSearchByEmail                   Boolean                @default(false) @map("allow_order_search_by_email")
+  useV2Cart                                 Boolean                @default(false) @map("use_v2_cart")
+  cardCartImageUrl                          String?                @map("card_cart_image_url")
+  boostCheckoutImageForDesktopUrl           String?                @map("boost_checkout_image_for_desktop_url")
+  boostCheckoutImageForMobileUrl            String?                @map("boost_checkout_image_for_mobile_url")
+  boostCartImageForDesktopUrl               String?                @map("boost_cart_image_for_desktop_url")
+  boostCartImageForMobileUrl                String?                @map("boost_cart_image_for_mobile_url")
+  useCardCartImage                          Boolean                @default(false) @map("use_card_cart_image")
+  boostCartImageUrlForCheckoutRemoveDesktop String?                @map("boost_cart_image_url_for_checkout_remove_desktop")
+  boostCartImageUrlForCheckoutAddDesktop    String?                @map("boost_cart_image_url_for_checkout_add_desktop")
+  v2CheckoutImageIsBlack                    Boolean                @default(false) @map("v2_checkout_image_is_black")
+  boostCartImageUrlForCheckoutAddMobile     String?                @map("boost_cart_image_url_for_checkout_add_mobile")
+  boostCartImageUrlForCheckoutRemoveMobile  String?                @map("boost_cart_image_url_for_checkout_remove_mobile")
+  modalImageUrl                             String?                @map("modal_image_url")
+  useV2Modal                                Boolean                @default(false) @map("use_v2_modal")
+  returnShippingAndHandlingPriceCents       Int?                   @map("return_shipping_and_handling_price_cents")
+  boostWalletAdEnabled                      Boolean                @default(false) @map("boost_wallet_ad_enabled")
+  boostWalletAdImageUrl                     String?                @map("boost_wallet_ad_image_url")
+  boostWalletAdTitle                        String?                @map("boost_wallet_ad_title")
+  boostWalletAdDescription                  String?                @map("boost_wallet_ad_description")
+  boostWalletAdLink                         String?                @map("boost_wallet_ad_link")
+  useCheckoutPlusInCart                     Boolean                @default(false) @map("use_checkout_plus_in_cart")
+  imageForCheckoutPlusInCartUrl             String?                @map("image_for_checkout_plus_in_cart_url")
+  checkoutPlusTitle                         String?                @map("checkout_plus_title")
+  checkoutPlusSubtitle                      String?                @map("checkout_plus_subtitle")
+  filterOutUsersByTags                      Boolean?               @default(false) @map("filter_out_users_by_tags")
+  tagsToFilterUsersOut                      String?                @map("tags_to_filter_users_out")
+  createdAt                                 DateTime               @default(now()) @map("created_at")
+  updatedAt                                 DateTime               @updatedAt @map("updated_at")
+
+  shopifyStore                 ShopifyStore                  @relation(fields: [shopifyStoreId], references: [id])
+  shopifyProduct               ShopifyProduct                @relation(fields: [shopifyProductId], references: [id])
+  shopifyUpsellProductVariants ShopifyUpsellProductVariant[]
+
+  @@unique([shopifyStoreId], map: "index_shopify_upsell_products_on_shopify_store_id")
+  @@index([shopifyProductId], map: "index_shopify_upsell_products_on_shopify_product_id")
+  @@index([initialHtmlTemplateId], map: "index_shopify_upsell_products_on_initial_html_template_id")
+  @@index([reminderHtmlTemplateId], map: "index_shopify_upsell_products_on_reminder_html_template_id")
+  @@map("shopify_upsell_products")
+}
+
+model Discount {
+  id                                String        @id @default(uuid())
+  shopifyDiscountId                 String?       @map("shopify_discount_id")
+  discountType                      DiscountType? @map("discount_type")
+  discountCode                      String?       @map("discount_code")
+  amountCents                       Int?          @map("amount_cents")
+  orderPercentage                   Decimal?      @map("order_percentage") @db.Decimal(5, 2)
+  expiresAt                         DateTime?     @map("expires_at")
+  redeemedAt                        DateTime?     @map("redeemed_at")
+  orderId                           String?       @map("order_id")
+  businessProfileId                 String?       @map("business_profile_id")
+  userId                            String?       @map("user_id")
+  airdropped                        Boolean?
+  uuid                              String
+  expired                           Boolean       @default(false)
+  campaignId                        String?       @map("campaign_id")
+  productType                       ProductType?  @map("product_type")
+  productId                         String?       @map("product_id")
+  productVariantIds                 Json?         @map("product_variant_ids")
+  minimumPurchaseRequirements       Json?         @map("minimum_purchase_requirements")
+  combinesWith                      Json?         @map("combines_with")
+  availableAt                       DateTime      @default(now()) @map("available_at")
+  extendedAt                        DateTime?     @map("extended_at")
+  deletedInExternalPlatform         Boolean       @default(false) @map("deleted_in_external_platform")
+  minimumPurchaseAmountCents        Int?          @map("minimum_purchase_amount_cents")
+  minimumQuantityOfItems            Int?          @map("minimum_quantity_of_items")
+  combinesWithProductDiscounts      Boolean       @default(false) @map("combines_with_product_discounts")
+  combinesWithOrderDiscounts        Boolean       @default(false) @map("combines_with_order_discounts")
+  combinesWithShippingDiscounts     Boolean       @default(false) @map("combines_with_shipping_discounts")
+  orderIdForBoostPurchased          String?       @map("order_id_for_boost_purchased")
+  lastSyncedWithShopifyAt           DateTime?     @map("last_synced_with_shopify_at")
+  createdInShopify                  Boolean       @default(false) @map("created_in_shopify")
+  createdInShopifyAt                DateTime?     @map("created_in_shopify_at")
+  isFromSubscriptionVariantPurchase Boolean       @default(false) @map("is_from_subscription_variant_purchase")
+  createdAt                         DateTime      @default(now()) @map("created_at")
+  updatedAt                         DateTime      @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile? @relation(fields: [businessProfileId], references: [id])
+  user            User?            @relation(fields: [userId], references: [id])
+  order           Order?           @relation(fields: [orderId], references: [id])
+  discountUsers   DiscountUser[]
+
+  @@index([businessProfileId], map: "index_discounts_on_business_profile_id")
+  @@index([campaignId], map: "index_discounts_on_campaign_id")
+  @@index([deletedInExternalPlatform], map: "index_discounts_on_deleted_in_external_platform")
+  @@index([orderId], map: "index_discounts_on_order_id")
+  @@index([redeemedAt], map: "index_discounts_on_redeemed_at")
+  @@index([userId], map: "index_discounts_on_user_id")
+  @@map("discounts")
+}
+
+model DiscountUser {
+  id                String    @id @default(uuid())
+  discountId        String    @map("discount_id")
+  userId            String    @map("user_id")
+  discountRedeemedAt DateTime? @map("discount_redeemed_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  discount Discount @relation(fields: [discountId], references: [id])
+  user     User     @relation(fields: [userId], references: [id])
+  orderDiscountUser OrderDiscountUser?
+
+  @@unique([discountId, userId], map: "index_discount_users_on_discount_id_and_user_id")
+  @@index([discountId], map: "index_discount_users_on_discount_id")
+  @@index([userId], map: "index_discount_users_on_user_id")
+  @@map("discount_users")
+}
+
+model OrderDiscountUser {
+  id            String   @id @default(uuid())
+  discountUserId String  @unique @map("discount_user_id")
+  orderId       String   @map("order_id")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  discountUser DiscountUser @relation(fields: [discountUserId], references: [id])
+  order         Order        @relation(fields: [orderId], references: [id])
+
+  @@index([discountUserId], map: "index_order_discount_users_on_discount_user_id")
+  @@index([orderId], map: "index_order_discount_users_on_order_id")
+  @@map("order_discount_users")
+}
+
+model Order {
+  id                              String        @id @default(uuid())
+  shopifyOrderId                  String?       @map("shopify_order_id")
+  userId                          String?       @map("user_id")
+  businessProfileId               String        @map("business_profile_id")
+  shopifyOrder                    ShopifyOrder? @relation("OrderToShopifyOrder", fields: [shopifyOrderId], references: [shopifyId])
+  uuid                            String?
+  subtotalCents                   Int?          @map("subtotal_cents")
+  totalCents                      Int?          @map("total_cents")
+  staqDiscountUsed                Boolean       @default(false) @map("staq_discount_used")
+  invoiceId                       String?       @map("invoice_id")
+  email                           String?
+  orderPlacedAt                   DateTime      @map("order_placed_at")
+  creditEligible                  Boolean       @default(false) @map("credit_eligible")
+  fulfilled                       Boolean       @default(false)
+  churnBucket                     Int?          @map("churn_bucket")
+  upsellRevenueCents              BigInt        @default(0) @map("upsell_revenue_cents")
+  creditBackPercent               Float?        @map("credit_back_percent")
+  upsellCreditAmountCents         Int?          @map("upsell_credit_amount_cents")
+  usedDiscountIds                 Json          @default("[]") @map("used_discount_ids")
+  purchasedShopifyUpsellVariantId Int?          @map("purchased_shopify_upsell_variant_id")
+  userPurchasedFromLootLink       Boolean       @default(false) @map("user_purchased_from_loot_link")
+  boostWasPurchased               Boolean       @default(false) @map("boost_was_purchased")
+  boostWasRedeemed                Boolean       @default(false) @map("boost_was_redeemed")
+  walletDropWasRedeemed           Boolean       @default(false) @map("wallet_drop_was_redeemed")
+  ignoreForUpsellTakeRate         Boolean       @default(false) @map("ignore_for_upsell_take_rate")
+  businessName                    String?       @map("business_name")
+  subscriptionProductWasPurchased Boolean       @default(false) @map("subscription_product_was_purchased")
+  boostPerksAtTimeOfOrder         Json          @default("{}") @map("boost_perks_at_time_of_order")
+  confirmationNumber              String?       @map("confirmation_number")
+  shippingZipCode                 String?       @map("shipping_zip_code")
+  freeReturnIncluded              Boolean       @default(false) @map("free_return_included")
+  returnProcessedWithLoot         Boolean       @default(false) @map("return_processed_with_loot")
+  returnProcessedAt               DateTime?     @map("return_processed_at")
+  returnStarted                   Boolean       @default(false) @map("return_started")
+  firstSubscriptionWasPurchased   Boolean       @default(false) @map("first_subscription_was_purchased")
+  secondSubscriptionWasPurchased  Boolean       @default(false) @map("second_subscription_was_purchased")
+  createdAt                       DateTime      @default(now()) @map("created_at")
+  updatedAt                       DateTime      @updatedAt @map("updated_at")
+
+  user            User?            @relation(fields: [userId], references: [id])
+  businessProfile BusinessProfile  @relation(fields: [businessProfileId], references: [id])
+  discounts       Discount[]
+  orderProducts   OrderProduct[]
+  shopifySessions ShopifySession[]
+  orderDiscountUsers OrderDiscountUser[]
+
+  @@index([boostWasRedeemed, userId], map: "index_orders_on_boost_redeemed_user")
+  @@index([businessProfileId, boostWasPurchased, userId, orderPlacedAt], map: "index_orders_on_biz_boost_user_order")
+  @@index([businessProfileId, boostWasPurchased], map: "index_orders_on_biz_boost_purchased")
+  @@index([businessProfileId, boostWasRedeemed], map: "index_orders_on_biz_boost_redeemed")
+  @@index([businessProfileId, orderPlacedAt], map: "index_orders_on_biz_and_purchase_time")
+  @@index([businessProfileId, staqDiscountUsed, invoiceId, createdAt], map: "staq_discount_used_order_on_biz")
+  @@index([businessProfileId, upsellRevenueCents], map: "index_orders_on_business_profile_and_upsell_revenue")
+  @@index([businessProfileId, userId], map: "index_orders_on_biz_and_user")
+  @@index([businessProfileId, userPurchasedFromLootLink], map: "index_orders_on_biz_loot_link")
+  @@index([businessProfileId, walletDropWasRedeemed], map: "index_orders_on_biz_wallet_redeemed")
+  @@index([businessProfileId], map: "index_orders_on_business_profile_id")
+  @@index([email, createdAt, businessProfileId], map: "index_orders_on_email_and_created_at_and_business_profile_id")
+  @@index([email, freeReturnIncluded, createdAt, businessProfileId], map: "idx_on_email_free_return_included_created_at_busine_d09aea8109")
+  @@index([email], map: "index_orders_on_email")
+  @@index([id, userId], map: "index_orders_on_id_and_user_id")
+  @@index([invoiceId], map: "index_orders_on_invoice_id")
+  @@index([orderPlacedAt], map: "index_orders_on_order_placed_at")
+  @@index([subscriptionProductWasPurchased], map: "index_orders_on_subscription_product_was_purchased")
+  @@index([userId, freeReturnIncluded, createdAt, businessProfileId], map: "idx_on_user_id_free_return_included_created_at_busi_365683d498")
+  @@index([userId, upsellRevenueCents], map: "index_orders_on_user_upsell")
+  @@index([userId], map: "index_orders_on_user_id")
+  @@index([userPurchasedFromLootLink, userId], map: "index_orders_on_loot_link_user")
+  @@index([walletDropWasRedeemed, userId], map: "index_orders_on_wallet_redeemed_user")
+  @@map("orders")
+}
+
+model CombinedDiscountEvent {
+  id             String   @id @default(uuid())
+  shopifyStoreId String?  @map("shopify_store_id")
+  discountNodeId String?  @unique @map("discount_node_id")
+  discountType   String?  @map("discount_type")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  shopifyStore ShopifyStore? @relation(fields: [shopifyStoreId], references: [id])
+
+  @@index([shopifyStoreId], map: "index_combined_discount_events_on_shopify_store_id")
+  @@map("combined_discount_events")
+}
+
+model GeneralBranding {
+  id                String   @id @default(uuid())
+  businessProfileId String?  @map("business_profile_id")
+  name              String
+  brandingJson      Json     @map("branding_json")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile? @relation(fields: [businessProfileId], references: [id])
+
+  @@unique([businessProfileId, name], map: "index_general_brandings_on_business_profile_id_and_name")
+  @@index([businessProfileId], map: "index_general_brandings_on_business_profile_id")
+  @@index([name], map: "index_general_brandings_on_name")
+  @@map("general_brandings")
+}
+
+model LootBoxBranding {
+  id                     String   @id @default(uuid())
+  businessProfileId      String?  @map("business_profile_id")
+  primaryColor           String   @default("#272E30") @map("primary_color")
+  borderColor            String   @default("#848489") @map("border_color")
+  bodyTextColor          String   @default("#848489") @map("body_text_color")
+  headerTextColor        String   @default("#fff") @map("header_text_color")
+  dividerColor           String   @default("#848489") @map("divider_color")
+  buttonColor            String   @default("#3B4447") @map("button_color")
+  buttonTextColor        String   @default("#fff") @map("button_text_color")
+  buttonHoverColor       String   @default("#3B4447") @map("button_hover_color")
+  buttonTextHoverColor   String   @default("#fff") @map("button_text_hover_color")
+  buttonBorderColor      String   @default("#3B4447") @map("button_border_color")
+  buttonBorderHoverColor String   @default("#3B4447") @map("button_border_hover_color")
+  headerFontFamilyName   String   @default("Poppins") @map("header_font_family_name")
+  headerFontFamilySrc    String   @default("https://fonts.gstatic.com/s/poppins/v21/pxiEyp8kv8JHgFVrFJDUc1NECPY.ttf") @map("header_font_family_src")
+  bodyFontFamilyName     String   @default("Inter") @map("body_font_family_name")
+  bodyFontFamilySrc      String   @default("https://fonts.gstatic.com/s/inter/v13/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfMZhrib2Bg-4.ttf") @map("body_font_family_src")
+  fallbackFontFamily     String   @default("Arial, Helvetica, sans-serif") @map("fallback_font_family")
+  headerTextFontSize     String   @default("20px") @map("header_text_font_size")
+  headerTextFontWeight   String   @default("600") @map("header_text_font_weight")
+  headerTextTransform    String   @default("capitalize") @map("header_text_transform")
+  bodyTextFontSize       String   @default("14px") @map("body_text_font_size")
+  bodyTextFontWeight     String   @default("400") @map("body_text_font_weight")
+  bodyTextTransform      String   @default("none") @map("body_text_transform")
+  buttonTextFontSize     String   @default("16px") @map("button_text_font_size")
+  buttonTextFontWeight   String   @default("600") @map("button_text_font_weight")
+  buttonTextTransform    String   @default("capitalize") @map("button_text_transform")
+  checkBoxColor          String   @default("#000000") @map("check_box_color")
+  borderWidth            String   @default("1px") @map("border_width")
+  buttonBorderWidth      String   @default("1px") @map("button_border_width")
+  buttonBorderRadius     String   @default("8px") @map("button_border_radius")
+  borderRadius           String   @default("10px") @map("border_radius")
+  secondaryColor         String   @default("#000000") @map("secondary_color")
+  createdAt              DateTime @default(now()) @map("created_at")
+  updatedAt              DateTime @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile? @relation(fields: [businessProfileId], references: [id])
+
+  @@index([businessProfileId], map: "index_loot_box_brandings_on_business_profile_id")
+  @@map("loot_box_brandings")
+}
+
+model OrderProduct {
+  id                String   @id @default(uuid())
+  orderId           String   @map("order_id")
+  businessProfileId String   @map("business_profile_id")
+  shopifyStoreId    String   @map("shopify_store_id")
+  userId            String   @map("user_id")
+  shopifyOrderId    String   @map("shopify_order_id")
+  lineItemId        String   @map("line_item_id")
+  shopifyProductId  String?  @map("shopify_product_id")
+  shopifyVariantId  String?  @map("shopify_variant_id")
+  sku               String?
+  title             String?
+  variantTitle      String?  @map("variant_title")
+  quantity          Int?
+  price             Decimal? @db.Decimal(10, 2)
+  totalDiscount     Decimal  @default(0.0) @map("total_discount") @db.Decimal(10, 2)
+  taxable           Boolean  @default(false)
+  requiresShipping  Boolean  @default(false) @map("requires_shipping")
+  fulfillmentStatus String?  @map("fulfillment_status")
+  vendor            String?
+  grams             Int?
+  taxLines          Json     @default("{}") @map("tax_lines")
+  priceSet          Json     @default("{}") @map("price_set")
+  preTaxPrice       Decimal? @map("pre_tax_price") @db.Decimal(10, 2)
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  order           Order           @relation(fields: [orderId], references: [id])
+  businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id])
+  shopifyStore    ShopifyStore    @relation(fields: [shopifyStoreId], references: [id])
+  user            User            @relation(fields: [userId], references: [id])
+
+  @@index([businessProfileId], map: "index_order_products_on_business_profile_id")
+  @@index([lineItemId], map: "index_order_products_on_line_item_id")
+  @@index([orderId], map: "index_order_products_on_order_id")
+  @@index([shopifyStoreId], map: "index_order_products_on_shopify_store_id")
+  @@index([userId], map: "index_order_products_on_user_id")
+  @@map("order_products")
+}
+
+model HistoricalShopifyOrder {
+  id                String    @id @default(uuid())
+  shopifyStoreId    String?   @map("shopify_store_id")
+  shopifyId         String?   @unique @map("shopify_id")
+  shopifyCustomerId String?   @map("shopify_customer_id")
+  totalCents        Int?      @map("total_cents")
+  financialStatus   String?   @map("financial_status")
+  orderPlacedAt     DateTime? @map("order_placed_at")
+  createdAt         DateTime  @default(now()) @map("created_at")
+  updatedAt         DateTime  @updatedAt @map("updated_at")
+
+  shopifyStore ShopifyStore? @relation(fields: [shopifyStoreId], references: [id])
+
+  @@map("historical_shopify_orders")
+}
+
+model ShopifyCollection {
+  id             String   @id @default(uuid())
+  shopifyStoreId String?  @map("shopify_store_id")
+  shopifyId      String?  @unique @map("shopify_id")
+  title          String?
+  bodyHtml       String?  @map("body_html")
+  handle         String?
+  image          Json?
+  productIds     Json     @default("[]") @map("product_ids")
+  uuid           String   @unique
+  collectionType String?  @map("collection_type")
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  shopifyStore               ShopifyStore?               @relation(fields: [shopifyStoreId], references: [id])
+  shopifyCollectionsProducts ShopifyCollectionsProduct[]
+
+  @@index([collectionType], map: "index_shopify_collections_on_collection_type")
+  @@index([shopifyStoreId], map: "index_shopify_collections_on_shopify_store_id")
+  @@map("shopify_collections")
+}
+
+model ShopifyCollectionsProduct {
+  id                  String   @id @default(uuid())
+  shopifyCollectionId String?  @map("shopify_collection_id")
+  shopifyProductId    String?  @map("shopify_product_id")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  shopifyCollection ShopifyCollection? @relation(fields: [shopifyCollectionId], references: [id])
+  shopifyProduct    ShopifyProduct?    @relation(fields: [shopifyProductId], references: [id])
+
+  @@unique([shopifyCollectionId, shopifyProductId], map: "index_unique_collection_product")
+  @@index([shopifyCollectionId], map: "index_shopify_collections_products_on_collection_id")
+  @@index([shopifyProductId], map: "index_shopify_collections_products_on_product_id")
+  @@map("shopify_collections_products")
+}
+
+model ShopifyDiscount {
+  id                    String   @id @default(uuid())
+  discountCode          String?  @unique @map("discount_code")
+  shopifyDiscountCodeId String?  @map("shopify_discount_code_id")
+  shopifyOrderId        String?  @map("shopify_order_id")
+  userId                String?  @map("user_id")
+  shopifyStoreId        String?  @map("shopify_store_id")
+  amountCents           Int?     @map("amount_cents")
+  uuid                  String?
+  discountType          Int      @default(0) @map("discount_type")
+  deletedInShopify      Boolean  @default(false) @map("deleted_in_shopify")
+  createdAt             DateTime @default(now()) @map("created_at")
+  updatedAt             DateTime @updatedAt @map("updated_at")
+
+  shopifyStore ShopifyStore? @relation(fields: [shopifyStoreId], references: [id])
+  user         User?         @relation(fields: [userId], references: [id])
+
+  @@index([deletedInShopify], map: "index_shopify_discounts_on_deleted_in_shopify")
+  @@index([shopifyStoreId], map: "index_shopify_discounts_on_shopify_store_id")
+  @@index([userId], map: "index_shopify_discounts_on_user_id")
+  @@map("shopify_discounts")
+}
+
+model ShopifyOrder {
+  id                 String    @id @default(uuid())
+  shopifyStoreId     String    @map("shopify_store_id")
+  shopifyId          String    @unique @map("shopify_id")
+  status             Int       @default(0)
+  subtotalCents      Int?      @map("subtotal_cents")
+  totalCents         Int?      @map("total_cents")
+  email              String?
+  cancelledAt        DateTime? @map("cancelled_at")
+  userId             String    @map("user_id")
+  creationSource     String?   @map("creation_source")
+  fulfillmentStatus  String?   @map("fulfillment_status")
+  discountCodeUsed   Boolean   @default(false) @map("discount_code_used")
+  finalizedAt        DateTime? @map("finalized_at")
+  rawData            Json      @default("{}") @map("raw_data")
+  ip                 String?
+  userAgent          String?   @map("user_agent")
+  productsCreated    Boolean   @default(false) @map("products_created")
+  confirmationNumber String?   @map("confirmation_number")
+  shippingZipCode    String?   @map("shipping_zip_code")
+  returnStatus       Int       @default(2) @map("return_status")
+  createdAt          DateTime  @default(now()) @map("created_at")
+  updatedAt          DateTime  @updatedAt @map("updated_at")
+
+  shopifyStore    ShopifyStore     @relation(fields: [shopifyStoreId], references: [id])
+  user            User             @relation(fields: [userId], references: [id])
+  shopifySessions ShopifySession[]
+  orders          Order[]          @relation("OrderToShopifyOrder")
+
+  @@index([email], map: "index_shopify_orders_on_email")
+  @@index([ip], map: "index_shopify_orders_on_ip")
+  @@index([shopifyStoreId], map: "index_shopify_orders_on_shopify_store_id")
+  @@index([userId], map: "index_shopify_orders_on_user_id")
+  @@map("shopify_orders")
+}
+
+model ShopifyProduct {
+  id                          String   @id @default(uuid())
+  shopifyStoreId              String?  @map("shopify_store_id")
+  shopifyId                   String   @unique @map("shopify_id")
+  title                       String?
+  bodyHtml                    String?  @map("body_html")
+  handle                      String?
+  status                      String?
+  tags                        String?
+  vendor                      String?
+  images                      Json?
+  options                     Json?
+  variants                    Json?
+  uuid                        String   @unique
+  rawData                     Json?    @map("raw_data")
+  inOnlineSalesChannel        Boolean  @default(true) @map("in_online_sales_channel")
+  metafields                  Json     @default("{}")
+  variantsInventoryQuantities Json     @default("{}") @map("variants_inventory_quantities")
+  createdAt                   DateTime @default(now()) @map("created_at")
+  updatedAt                   DateTime @updatedAt @map("updated_at")
+
+  shopifyStore               ShopifyStore?               @relation(fields: [shopifyStoreId], references: [id])
+  shopifyCollectionsProducts ShopifyCollectionsProduct[]
+  shopifyProductViews        ShopifyProductView[]
+  shopifyUpsellProducts      ShopifyUpsellProduct[]
+
+  @@index([shopifyStoreId], map: "index_shopify_products_on_shopify_store_id")
+  @@map("shopify_products")
+}
+
+model ShopifyProductView {
+  id               String   @id @default(uuid())
+  viewOnlyUserUuid String   @map("view_only_user_uuid")
+  shopifyProductId String   @map("shopify_product_id")
+  variantId        String?  @map("variant_id")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  shopifyProduct ShopifyProduct @relation(fields: [shopifyProductId], references: [id])
+
+  @@index([shopifyProductId], map: "index_shopify_product_views_on_shopify_product_id")
+  @@map("shopify_product_views")
+}
+
+model ShopifySession {
+  id                  String   @id @default(uuid())
+  uuid                String   @unique
+  shopifyStoreId      String   @map("shopify_store_id")
+  businessProfileId   String   @map("business_profile_id")
+  shopifyUserId       String   @map("shopify_user_id")
+  userId              String   @map("user_id")
+  shopifyId           String?
+  shopifySessionToken Json?    @map("shopify_session_token")
+  shopifyOrderId      String?  @map("shopify_order_id")
+  orderId             String?  @map("order_id")
+  createdAt           DateTime @default(now()) @map("created_at")
+  updatedAt           DateTime @updatedAt @map("updated_at")
+
+  shopifyStore    ShopifyStore    @relation(fields: [shopifyStoreId], references: [id])
+  businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id])
+  shopifyUser     ShopifyUser     @relation(fields: [shopifyUserId], references: [id])
+  user            User            @relation(fields: [userId], references: [id])
+  shopifyOrder    ShopifyOrder?   @relation(fields: [shopifyOrderId], references: [id])
+  order           Order?          @relation(fields: [orderId], references: [id])
+
+  @@index([businessProfileId], map: "index_shopify_sessions_on_business_profile_id")
+  @@index([orderId], map: "index_shopify_sessions_on_order_id")
+  @@index([shopifyOrderId], map: "index_shopify_sessions_on_shopify_order_id")
+  @@index([shopifyStoreId], map: "index_shopify_sessions_on_shopify_store_id")
+  @@index([shopifyUserId], map: "index_shopify_sessions_on_shopify_user_id")
+  @@index([userId], map: "index_shopify_sessions_on_user_id")
+  @@map("shopify_sessions")
+}
+
+model ShopifyUser {
+  id                              String    @id @default(uuid())
+  shopifyStoreId                  String    @map("shopify_store_id")
+  userId                          String    @map("user_id")
+  shopifyId                       String    @unique @map("shopify_id")
+  firstName                       String?   @map("first_name")
+  acceptsMarketing                Boolean   @default(false) @map("accepts_marketing")
+  uuid                            String    @unique
+  emailOptedOut                   Boolean   @default(false) @map("email_opted_out")
+  firstTimeUpsellPurchaseComplete Boolean   @default(false) @map("first_time_upsell_purchase_complete")
+  vipExpiresAt                    DateTime? @map("vip_expires_at")
+  integrationIds                  Json      @default("{}") @map("integration_ids")
+  isSubscriptionUser              Boolean   @default(false) @map("is_subscription_user")
+  hasSecondSubscription           Boolean   @default(false) @map("has_second_subscription")
+  hasFirstSubscription            Boolean   @default(false) @map("has_first_subscription")
+  createdAt                       DateTime  @default(now()) @map("created_at")
+  updatedAt                       DateTime  @updatedAt @map("updated_at")
+
+  shopifyStore    ShopifyStore     @relation(fields: [shopifyStoreId], references: [id])
+  user            User             @relation(fields: [userId], references: [id])
+  shopifySessions ShopifySession[]
+
+  @@index([shopifyStoreId], map: "index_shopify_users_on_shopify_store_id")
+  @@index([userId], map: "index_shopify_users_on_user_id")
+  @@map("shopify_users")
+}
+
+model ShopifyWebhook {
+  id             String   @id @default(uuid())
+  shopifyStoreId String   @map("shopify_store_id")
+  shopifyId      String   @unique @map("shopify_id")
+  apiVersion     String   @map("api_version")
+  topic          String
+  createdAt      DateTime @default(now()) @map("created_at")
+  updatedAt      DateTime @updatedAt @map("updated_at")
+
+  shopifyStore ShopifyStore @relation(fields: [shopifyStoreId], references: [id])
+
+  @@index([shopifyStoreId], map: "index_shopify_webhooks_on_shopify_store_id")
+  @@map("shopify_webhooks")
+}
+
+model ShopifyUpsellProductVariant {
+  id                                 String    @id @default(uuid())
+  shopifyUpsellProductId             String    @map("shopify_upsell_product_id")
+  uuid                               String
+  offerConditions                    Json?     @map("offer_conditions")
+  perks                              Json      @default("[]")
+  imageUrl                           String?   @map("image_url")
+  imageShopifyId                     String?   @map("image_shopify_id")
+  discountType                       Int       @default(0) @map("discount_type")
+  discountAmountCents                Int?      @map("discount_amount_cents")
+  discountPercentage                 Int?      @map("discount_percentage")
+  priceCents                         Int?      @map("price_cents")
+  shopifyVariantId                   String?   @map("shopify_variant_id")
+  shopifyProductId                   String?   @map("shopify_product_id")
+  discountIssuanceTiming             Int       @default(0) @map("discount_issuance_timing")
+  discountIssuanceCustomIntervalDays Int?      @map("discount_issuance_custom_interval_days")
+  discountExpirationIntervalDays     Int?      @map("discount_expiration_interval_days")
+  name                               String?
+  description                        String?
+  discountTitle                      String?   @map("discount_title")
+  rewardCodePrefix                   String?   @map("reward_code_prefix")
+  discountAdvancedSettings           Json      @default("{}") @map("discount_advanced_settings")
+  shopifyMetafields                  Json      @default("{}") @map("shopify_metafields")
+  rawData                            Json?     @map("raw_data")
+  fixedDiscountStartDate             DateTime? @map("fixed_discount_start_date")
+  optionName                         String    @default("Loot") @map("option_name")
+  subscriptionVariantId              String?   @map("subscription_variant_id")
+  sellingPlanId                      String?   @map("selling_plan_id")
+  isForSubscriptionVariant           Boolean   @default(false) @map("is_for_subscription_variant")
+  boostSubtitle                      String?   @map("boost_subtitle")
+  isOptionalBoost                    Boolean   @default(false) @map("is_optional_boost")
+  isFirstSubscription                Boolean   @default(false) @map("is_first_subscription")
+  isSecondSubscription               Boolean   @default(false) @map("is_second_subscription")
+  createdAt                          DateTime  @default(now()) @map("created_at")
+  updatedAt                          DateTime  @updatedAt @map("updated_at")
+
+  shopifyUpsellProduct      ShopifyUpsellProduct       @relation(fields: [shopifyUpsellProductId], references: [id])
+  shopifyUpsellVariantRules ShopifyUpsellVariantRule[]
+
+  @@index([shopifyUpsellProductId], map: "idx_on_shopify_upsell_product_id_3a6938a38a")
+  @@map("shopify_upsell_product_variants")
+}
+
+model ShopifyUpsellVariantRule {
+  id                            String   @id @default(uuid())
+  shopifyUpsellProductVariantId String   @map("shopify_upsell_product_variant_id")
+  shopifyStoreId                String   @map("shopify_store_id")
+  ruleType                      Int?     @map("rule_type")
+  name                          String?
+  metric                        String?
+  value                         String?
+  operator                      String?
+  uuid                          String?
+  priority                      Int?
+  createdAt                     DateTime @default(now()) @map("created_at")
+  updatedAt                     DateTime @updatedAt @map("updated_at")
+
+  shopifyUpsellProductVariant ShopifyUpsellProductVariant @relation(fields: [shopifyUpsellProductVariantId], references: [id])
+  shopifyStore                ShopifyStore                @relation(fields: [shopifyStoreId], references: [id])
+
+  @@unique([shopifyStoreId, priority], map: "index_shopify_upsell_variant_rules_on_store_and_priority")
+  @@unique([shopifyStoreId, shopifyUpsellProductVariantId], map: "idx_on_shopify_store_id_shopify_upsell_product_vari_b9ab0ab765")
+  @@index([shopifyStoreId], map: "index_shopify_upsell_variant_rules_on_shopify_store_id")
+  @@index([shopifyUpsellProductVariantId], map: "idx_on_shopify_upsell_product_variant_id_b9818dab0b")
+  @@map("shopify_upsell_variant_rules")
+}
+
+model SendgridDomainAuthentication {
+  id                         String   @id @default(uuid())
+  uuid                       String?
+  sendgridId                 String?  @map("sendgrid_id")
+  validated                  Boolean  @default(false)
+  dnsRecords                 Json     @default("{}") @map("dns_records")
+  domain                     String?
+  businessProfileId          String   @map("business_profile_id")
+  subAccountUsername         String?  @map("sub_account_username")
+  subAccountKey              String?  @map("sub_account_key")
+  subAccountKeyId            String?  @map("sub_account_key_id")
+  domainMigratedToSubAccount Boolean  @default(false) @map("domain_migrated_to_sub_account")
+  webhookId                  String?  @map("webhook_id")
+  webhookSecret              String?  @map("webhook_secret")
+  createdAt                  DateTime @default(now()) @map("created_at")
+  updatedAt                  DateTime @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id])
+
+  @@index([businessProfileId], map: "index_sendgrid_domain_authentications_on_business_profile_id")
+  @@index([uuid], map: "index_sendgrid_domain_authentications_on_uuid")
+  @@index([webhookId], map: "index_sendgrid_domain_authentications_on_webhook_id")
+  @@map("sendgrid_domain_authentications")
+}
+
+model StripeToken {
+  id                String   @id @default(uuid())
+  businessProfileId String?  @unique @map("business_profile_id")
+  token             String?
+  cardType          String?  @map("card_type")
+  lastFour          String?  @map("last_four")
+  cardExpiration    String?  @map("card_expiration")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile? @relation(fields: [businessProfileId], references: [id])
+
+  @@map("stripe_tokens")
+}
+
+model ViewOnlyUser {
+  id        String   @id @default(uuid())
+  uuid      String   @unique
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId], map: "index_view_only_users_on_user_id")
+  @@map("view_only_users")
+}
+
+model ShopifyDiscountConfiguration {
+  id                            String    @id @default(uuid())
+  businessProfileId             String    @map("business_profile_id")
+  amountCents                   Int?      @map("amount_cents")
+  percent                       Int?
+  startsAt                      DateTime  @map("starts_at")
+  endsAt                        DateTime  @map("ends_at")
+  rewardCodePrefix              String?    @map("reward_code_prefix")
+  willBeAirdropped              Boolean   @default(false) @map("will_be_airdropped")
+  extendDiscountDays            Int?      @map("extend_discount_days")
+  shopifyObjectType             String?    @map("shopify_object_type")
+  shopifyObjectId               String?    @map("shopify_object_id")
+  variantIds                    Json?      @map("variant_ids")
+  combinesWith                  Json?      @map("combines_with")
+  minimumPurchaseRequirements   Json?      @map("minimum_purchase_requirements")
+  integrationCustomerSegments   Json?      @map("integration_customer_segments")
+  configurationForType          String?    @map("configuration_for_type")
+  configurationForId            String?    @map("configuration_for_id")
+  createdAt                     DateTime  @default(now()) @map("created_at")
+  updatedAt                     DateTime  @updatedAt @map("updated_at")
+
+  businessProfile BusinessProfile @relation(fields: [businessProfileId], references: [id])
+
+  @@index([businessProfileId], map: "index_shopify_discount_configurations_on_business_profile_id")
+  @@index([configurationForType, configurationForId], map: "index_shopify_discount_configurations_on_configuration_for")
+  @@index([shopifyObjectType, shopifyObjectId], map: "index_shopify_discount_configurations_on_shopify_object")
+  @@map("shopify_discount_configurations")
+}
